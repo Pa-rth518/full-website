@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Laundry Services — Mansi_dpb Prajapati</title>
+  <meta name="description" content="Laundry Services Web App — Booking, cart, email confirmation (EmailJS)"/>
+
+  <style>
+    :root{
+      --accent: #1e90ff;
+      --dark: #0f1724;
+      --muted: #6b7280;
+      --card: #ffffff;
+      --bg: #f6f8fb;
+      --glass: rgba(255,255,255,0.75);
+      --radius: 12px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#f6f8fb 0%, #ffffff 100%);
+      color: #0b1220;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* NAVBAR */
+    .navbar{
+      position:sticky;
+      top:0;
+      z-index:100;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:1rem;
+      padding:0.7rem 1rem;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid rgba(15,23,36,0.06);
+    }
+    .brand{
+      display:flex;align-items:center;gap:.75rem;
+    }
+    .logo{
+      width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#4cc9f0);
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;
+      box-shadow: 0 6px 18px rgba(30,144,255,0.12);
+    }
+    .nav-links{
+      display:flex;gap:1rem;align-items:center;
+      margin-left:1rem;
+    }
+    .nav-links a{
+      text-decoration:none;color:var(--dark);padding:.45rem .7rem;border-radius:8px;font-weight:600;
+    }
+    .nav-links a:hover{background:rgba(30,144,255,0.08);color:var(--accent)}
+    .right-user{
+      margin-left:auto; font-weight:600; color:var(--muted);
+    }
+
+    /* HERO */
+    .hero{
+      display:flex;gap:2rem;align-items:center;justify-content:space-between;
+      padding:2.2rem 1rem; max-width:1200px;margin:1rem auto;
+      background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.8));
+      border-radius:16px;
+      box-shadow: 0 10px 30px rgba(14,20,29,0.04);
+    }
+    .hero-left{flex:1; padding:1rem}
+    .hero-right{flex:1; display:flex;justify-content:center;align-items:center}
+    .hero h1{font-size:2rem;margin:0 0 .6rem}
+    .hero p{color:var(--muted);margin:0 0 1rem}
+    .btn{
+      display:inline-block;padding:.6rem 1rem;border-radius:10px;background:var(--accent);
+      color:white;text-decoration:none;font-weight:700;border:none;cursor:pointer;
+      box-shadow: 0 8px 24px rgba(30,144,255,0.16);
+    }
+    .btn.secondary{background:transparent;color:var(--accent);border:2px solid rgba(30,144,255,0.12)}
+
+    .hero img{width:100%;max-width:420px;border-radius:12px;object-fit:cover;box-shadow:0 10px 30px rgba(2,6,23,0.06)}
+
+    /* SERVICE OVERVIEW */
+    .overview{
+      width:100%;
+      background:linear-gradient(90deg,#ffffff,#f8fcff);
+      padding:1.4rem 1rem;margin:1rem 0;
+      display:flex;justify-content:center;
+    }
+    .overview-inner{max-width:1200px;display:flex;justify-content:space-around;gap:1rem}
+    .stat{
+      background:var(--card);padding:1rem 1.2rem;border-radius:12px;min-width:170px;text-align:center;
+      box-shadow:0 8px 20px rgba(2,6,23,0.04);
+    }
+    .stat h3{margin:0;font-size:1.25rem;color:var(--accent)}
+    .stat p{margin:0;color:var(--muted)}
+
+    /* BOOKING SERVICES */
+    .booking{
+      max-width:1200px;margin:1.4rem auto;padding:1rem;display:flex;gap:1rem;
+      flex-wrap:wrap;
+    }
+    .booking-left,.booking-right{background:var(--card);border-radius:12px;padding:1rem;box-shadow:0 8px 20px rgba(2,6,23,0.04)}
+    .booking-left{flex:1;min-width:300px}
+    .booking-right{flex:1;min-width:300px;display:flex;flex-direction:column;gap:1rem}
+
+    /* services list */
+    .service-item{display:flex;justify-content:space-between;align-items:center;padding:.75rem;border-bottom:1px dashed rgba(15,23,36,0.04)}
+    .service-info{display:flex;gap:1rem;align-items:center}
+    .service-actions button{margin-left:8px;padding:.4rem .6rem;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+    .service-actions .add{background:linear-gradient(90deg,var(--accent),#3ec5ff);color:white}
+    .service-actions .remove{background:#f3f4f6;color:var(--dark)}
+
+    .cart{
+      min-height:150px;padding:.8rem;border-radius:10px;background:linear-gradient(180deg,#fbfeff,#ffffff);
+      border:1px solid rgba(2,6,23,0.03)
+    }
+    .cart-empty{color:var(--muted);text-align:center;padding:2rem}
+
+    .cart-list{display:flex;flex-direction:column;gap:.6rem}
+    .cart-row{display:flex;justify-content:space-between;align-items:center;padding:.4rem;border-radius:8px;background:rgba(2,6,23,0.02)}
+    .cart-footer{display:flex;justify-content:space-between;align-items:center;margin-top:.8rem;font-weight:700;padding-top:.6rem;border-top:1px dashed rgba(15,23,36,0.04)}
+
+    /* booking form */
+    .book-form{display:flex;flex-direction:column;gap:.6rem;padding:.6rem;background:linear-gradient(180deg,#ffffff,#fbfdff);border-radius:10px}
+    .book-form label{font-size:.85rem;color:var(--muted)}
+    .book-form input{padding:.6rem;border-radius:8px;border:1px solid rgba(15,23,36,0.06);outline:none}
+    .book-message{color:green;font-weight:600;margin-top:.4rem;display:none}
+    .book-now-btn{margin-top:.6rem;padding:.7rem;border-radius:10px;border:none;background:var(--accent);color:white;font-weight:800;cursor:pointer}
+
+    /* Quality */
+    .quality{max-width:1200px;margin:1.4rem auto;padding:1rem;display:flex;gap:1rem;flex-wrap:wrap}
+    .quality .q-card{flex:1;min-width:220px;background:var(--card);padding:1rem;border-radius:12px;box-shadow:0 8px 20px rgba(2,6,23,0.04)}
+    .q-card h4{margin:0 0 .4rem}
+
+    /* Newsletter */
+    .newsletter{max-width:1200px;margin:1.2rem auto;padding:1rem;background:linear-gradient(90deg,#fefefe,#f7fbff);border-radius:12px;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+    .newsletter .n-form{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+    .newsletter input{padding:.6rem;border-radius:8px;border:1px solid rgba(15,23,36,0.06)}
+    .subscribe-btn{padding:.6rem 1rem;border-radius:8px;border:none;background:var(--accent);color:white;cursor:pointer}
+
+    /* Footer */
+    footer{margin-top:1.4rem;padding:1.2rem;background:#0b1220;color:#fff}
+    .footer-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .footer .col{min-width:180px}
+    .socials{display:flex;gap:.6rem;margin-top:.6rem}
+    .socials a{display:inline-block;padding:.5rem;border-radius:8px;background:rgba(255,255,255,0.06);color:#fff;text-decoration:none}
+
+    /* small */
+    @media (max-width:900px){
+      .hero{flex-direction:column}
+      .nav-links{display:none}
+      .brand .menu-toggle{display:block}
+      .booking{flex-direction:column}
+      .overview-inner{flex-direction:column;gap:.8rem}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <header class="navbar" role="banner">
+    <div class="brand">
+      <div class="logo">LD</div>
+      <div class="brand-text">
+        <div style="font-weight:800">Laundry Delight</div>
+        <div style="font-size:.8rem;color:var(--muted)">Fresh • Fast • Trusted</div>
+      </div>
+    </div>
+
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#services">Services</a>
+      <a href="#about">About Us</a>
+      <a href="#contact">Contact Us</a>
+    </nav>
+
+    <div class="right-user">Mansi_dpb Prajapati</div>
+  </header>
+
+  <!-- HERO -->
+  <main>
+    <section id="home" class="hero" aria-labelledby="hero-heading">
+      <div class="hero-left">
+        <h1 id="hero-heading">Fast, Reliable Laundry — Right at Your Doorstep</h1>
+        <p>Premium wash & fold, dry cleaning, stain removal and same-week delivery. Affordable prices with quick support.</p>
+        <button class="btn" id="bookBtn">Book a Service Today</button>
+        <div style="margin-top:1rem;color:var(--muted)">Prefer a call? Contact: <strong>+91 98765 43210</strong></div>
+      </div>
+      <div class="hero-right">
+        <img src="https://static.vecteezy.com/system/resources/previews/024/100/479/non_2x/laundry-service-online-on-laptop-screen-laundromat-home-appliance-housekeeping-concept-washing-machines-modern-flat-cartoon-style-illustration-on-white-background-vector.jpg" alt="laundry service" />
+      </div>
+    </section>
+
+    <!-- SERVICE OVERVIEW -->
+    <section class="overview" aria-label="Service achievements">
+      <div class="overview-inner">
+        <div class="stat">
+          <h3>15+</h3>
+          <p>Laundry Services</p>
+        </div>
+        <div class="stat">
+          <h3>240+</h3>
+          <p>Happy Customers</p>
+        </div>
+        <div class="stat">
+          <h3>2+</h3>
+          <p>Years of Experience</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOKING -->
+    <section id="services" class="booking" aria-label="Booking services">
+      <!-- LEFT: Services list -->
+      <div class="booking-left">
+        <h2>Our Services</h2>
+        <p style="color:var(--muted)">Choose services and add them to your cart. Then complete booking on the right.</p>
+
+        <div id="servicesList" style="margin-top:1rem;">
+          <!-- JS will render the service items here -->
+        </div>
+
+        <div style="margin-top:1rem;padding:.8rem;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfdff)">
+          <strong>Tip:</strong> Click "Add Items" to add to cart. Click "Remove Now" to remove an item completely from the cart.
+        </div>
+      </div>
+
+      <!-- RIGHT: Cart and booking form -->
+      <div class="booking-right">
+        <div>
+          <h3>Cart</h3>
+          <div class="cart" id="cartBox">
+            <div class="cart-empty" id="cartEmpty">No items added yet.</div>
+            <div id="cartList" class="cart-list" style="display:none"></div>
+
+            <div class="cart-footer" id="cartFooter" style="display:none">
+              <div>Total</div>
+              <div id="cartTotal">₹0</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3>Book Now</h3>
+          <form id="bookingForm" class="book-form" onsubmit="return false;">
+            <label for="fullName">Full name</label>
+            <input id="fullName" placeholder="Your full name" required />
+
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="you@example.com" required />
+
+            <label for="phone">Phone</label>
+            <input id="phone" type="tel" placeholder="+91 98765 43210" required />
+
+            <button id="sendBookingBtn" class="book-now-btn">Book Now</button>
+
+            <div id="bookingMessage" class="book-message">Thank you For Booking the Service. We will get back to you soon!</div>
+          </form>
+
+          <small style="display:block;margin-top:.6rem;color:var(--muted)">
+            Note: Booking will also send a confirmation email (EmailJS). Replace EmailJS IDs in the code.
+          </small>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUALITY DESCRIPTION -->
+    <section id="about" class="quality" aria-label="Quality description">
+      <div class="q-card">
+        <h4>Premium Services</h4>
+        <p style="color:var(--muted)">Top-grade detergents, professional stain removal and attention to garment care.</p>
+      </div>
+      <div class="q-card">
+        <h4>Quick Support</h4>
+        <p style="color:var(--muted)">Chat and phone support to answer queries and resolve issues fast.</p>
+      </div>
+      <div class="q-card">
+        <h4>Timely Delivery</h4>
+        <p style="color:var(--muted)">Transparent delivery windows and tracking to ensure on-time pickup & drop.</p>
+      </div>
+      <div class="q-card">
+        <h4>Affordable Prices</h4>
+        <p style="color:var(--muted)">Competitive pricing with regular offers and loyalty benefits.</p>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="newsletter" aria-label="Newsletter subscription">
+      <div style="flex:1">
+        <h3>Subscribe to our Newsletter</h3>
+        <p style="color:var(--muted)">Get updates, offers and tips straight to your inbox.</p>
+      </div>
+      <div class="n-form" style="flex:1;justify-content:flex-end">
+        <input id="subName" placeholder="Full name" />
+        <input id="subEmail" type="email" placeholder="Email address" />
+        <button class="subscribe-btn" id="subscribeBtn">Subscribe</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="contact" aria-label="Footer">
+    <div class="footer-inner">
+      <div class="col">
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <div class="logo" style="width:44px;height:44px">LD</div>
+          <div>
+            <div style="font-weight:800">Laundry Delight</div>
+            <div style="font-size:.85rem;color:rgba(255,255,255,0.8)">Clean clothes. Happy you.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div style="font-weight:700">Important Links</div>
+        <div style="margin-top:.6rem"><a href="#" style="color:rgba(255,255,255,0.85);text-decoration:none">FAQs</a></div>
+        <div style="margin-top:.4rem"><a href="#" style="color:rgba(255,255,255,0.85);text-decoration:none">Terms & Service</a></div>
+      </div>
+
+      <div class="col">
+        <div style="font-weight:700">Contact</div>
+        <div style="margin-top:.6rem;color:rgba(255,255,255,0.85)">support@laundrydelight.com</div>
+        <div style="margin-top:.4rem;color:rgba(255,255,255,0.85)">+91 98765 43210</div>
+        <div class="socials" aria-hidden="false" style="margin-top:.6rem">
+          <a href="#" title="Facebook">Fb</a>
+          <a href="#" title="Instagram">Ig</a>
+          <a href="#" title="X/Twitter">X</a>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1rem;color:rgba(255,255,255,0.6)">© <span id="year"></span> Laundry Delight</div>
+  </footer>
+
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.emailjs.com/dist/email.min.js"></script>
+
+  <script>
+    // =====================
+    // Data & Initial Setup
+    // =====================
+    const services = [
+      { id: 's1', name: 'Wash & Fold (Per kg)', price: 45 },
+      { id: 's2', name: 'Dry Cleaning (Shirt)', price: 60 },
+      { id: 's3', name: 'Stain Removal (Per item)', price: 80 },
+      { id: 's4', name: 'Ironing (Per piece)', price: 15 },
+      { id: 's5', name: 'Bed Sheets (Per piece)', price: 120 }
+    ];
+
+    // cart: { serviceId: {id, name, price, qty} }
+    const cart = {};
+
+    // DOM elements
+    const servicesListEl = document.getElementById('servicesList');
+    const cartListEl = document.getElementById('cartList');
+    const cartEmptyEl = document.getElementById('cartEmpty');
+    const cartFooterEl = document.getElementById('cartFooter');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const cartBoxEl = document.getElementById('cartBox');
+
+    // init year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // render services
+    function renderServices(){
+      servicesListEl.innerHTML = '';
+      services.forEach(s => {
+        const item = document.createElement('div');
+        item.className = 'service-item';
+        item.innerHTML = `
+          <div class="service-info">
+            <div style="font-weight:700">${s.name}</div>
+            <div style="color:var(--muted);font-size:.9rem">₹${s.price}</div>
+          </div>
+          <div class="service-actions">
+            <button class="remove" onclick="removeNow('${s.id}')">Remove Now</button>
+            <button class="add" onclick="addToCart('${s.id}')">Add Items</button>
+          </div>
+        `;
+        servicesListEl.appendChild(item);
+      });
+    }
+
+    // add item to cart
+    function addToCart(id){
+      const s = services.find(x => x.id === id);
+      if(!s) return;
+      if(cart[id]) cart[id].qty += 1;
+      else cart[id] = { ...s, qty: 1 };
+      renderCart();
+    }
+
+    // remove item completely from cart (per assignment: Remove Now)
+    function removeNow(id){
+      if(cart[id]) delete cart[id];
+      renderCart();
+    }
+
+    // render cart
+    function renderCart(){
+      const keys = Object.keys(cart);
+      if(keys.length === 0){
+        cartListEl.style.display = 'none';
+        cartFooterEl.style.display = 'none';
+        cartEmptyEl.style.display = 'block';
+        cartTotalEl.textContent = `₹0`;
+        return;
+      }
+      cartListEl.style.display = 'flex';
+      cartListEl.innerHTML = '';
+      let total = 0;
+      keys.forEach(k => {
+        const it = cart[k];
+        total += it.price * it.qty;
+        const row = document.createElement('div');
+        row.className = 'cart-row';
+        row.innerHTML = `
+          <div style="display:flex;gap:0.6rem;align-items:center">
+            <div style="font-weight:700">${it.name}</div>
+            <div style="color:var(--muted)">x ${it.qty}</div>
+          </div>
+          <div style="display:flex;gap:.5rem;align-items:center">
+            <div style="font-weight:700">₹${it.price * it.qty}</div>
+            <button style="padding:.35rem .45rem;border-radius:8px;border:none;background:#ffefef;color:#b91c1c;cursor:pointer" onclick="decreaseQty('${k}')">-</button>
+            <button style="padding:.35rem .45rem;border-radius:8px;border:none;background:#eef9ff;color:#0366a6;cursor:pointer" onclick="increaseQty('${k}')">+</button>
+          </div>
+        `;
+        cartListEl.appendChild(row);
+      });
+      cartFooterEl.style.display = 'flex';
+      cartTotalEl.textContent = `₹${total}`;
+      cartEmptyEl.style.display = 'none';
+    }
+
+    function decreaseQty(id){
+      if(!cart[id]) return;
+      cart[id].qty -= 1;
+      if(cart[id].qty <= 0) delete cart[id];
+      renderCart();
+    }
+    function increaseQty(id){
+      if(!cart[id]) return;
+      cart[id].qty += 1;
+      renderCart();
+    }
+
+    // Book button scrolls to booking
+    document.getElementById('bookBtn').addEventListener('click', () => {
+      document.getElementById('services').scrollIntoView({behavior:'smooth'});
+    });
+
+    // ======================
+    // EmailJS - Booking send
+    // ======================
+    // IMPORTANT: Replace these with your EmailJS IDs
+    const EMAILJS_USER_ID = 'YOUR_USER_ID';      // e.g. user_xxxxxxxxx
+    const EMAILJS_SERVICE_ID = 'YOUR_SERVICE_ID';// e.g. service_xxx
+    const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID'; // e.g. template_xxx
+
+    // initialize EmailJS if available
+    if(window.emailjs){
+      try{
+        emailjs.init(EMAILJS_USER_ID);
+      }catch(e){
+        console.warn('EmailJS init error', e);
+      }
+    }
+
+    // handle booking form
+    document.getElementById('sendBookingBtn').addEventListener('click', async (e) => {
+      const name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const bookingMessageEl = document.getElementById('bookingMessage');
+
+      // basic validation
+      if(!name || !email || !phone){
+        alert('Please fill name, email and phone to book.');
+        return;
+      }
+
+      const cartKeys = Object.keys(cart);
+      if(cartKeys.length === 0){
+        alert('Please add at least one service to the cart before booking.');
+        return;
+      }
+
+      // prepare booking summary
+      const items = cartKeys.map(k => `${cart[k].name} x ${cart[k].qty} = ₹${cart[k].price * cart[k].qty}`).join('\n');
+      const total = Object.keys(cart).reduce((s,id) => s + cart[id].price * cart[id].qty, 0);
+
+      // disable button
+      e.target.disabled = true;
+      e.target.textContent = 'Sending...';
+
+      // show message below (we'll show after send success)
+      bookingMessageEl.style.display = 'none';
+
+      // Try EmailJS send (if configured)
+      if(window.emailjs && EMAILJS_USER_ID !== 'YOUR_USER_ID'){
+        const templateParams = {
+          customer_name: name,
+          customer_email: email,
+          customer_phone: phone,
+          service_details: items,
+          total_amount: `₹${total}`,
+          site_name: 'Laundry Delight'
+        };
+
+        try{
+          await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+          bookingMessageEl.style.display = 'block';
+          // Clear cart and form
+          Object.keys(cart).forEach(k => delete cart[k]);
+          renderCart();
+          document.getElementById('bookingForm').reset();
+        }catch(err){
+          console.error('EmailJS error', err);
+          alert('Booking failed to send email. Please check EmailJS config or network. (You can still use booking locally.)');
+        }
+      } else {
+        // fallback: no EmailJS configured - show message and clear cart
+        bookingMessageEl.style.display = 'block';
+        Object.keys(cart).forEach(k => delete cart[k]);
+        renderCart();
+        document.getElementById('bookingForm').reset();
+        console.warn('EmailJS not configured — replace placeholders with your IDs to enable email confirmation.');
+      }
+
+      e.target.disabled = false;
+      e.target.textContent = 'Book Now';
+    });
+
+
+    // Newsletter subscribe (local confirmation)
+    document.getElementById('subscribeBtn').addEventListener('click', () => {
+      const n = document.getElementById('subName').value.trim();
+      const e = document.getElementById('subEmail').value.trim();
+      if(!n || !e){ alert('Please provide name and email to subscribe'); return; }
+      // In real app you would send to server — here we show simple confirmation
+      alert(`Thanks ${n}! You've subscribed with ${e}.`);
+      document.getElementById('subName').value = '';
+      document.getElementById('subEmail').value = '';
+    });
+
+    // initial render
+    renderServices();
+    renderCart();
+
+    // small accessibility: allow anchor links to scroll smoothly
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (evt)=>{
+        evt.preventDefault();
+        const id = a.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        if(el) el.scrollIntoView({behavior:'smooth'});
+      });
+    });
+
+  </script>
+</body>
+</html>
